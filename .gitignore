@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+coverage/
+.DS_Store
+
+# fila persistente e artefatos de execução local
+data/
+.e2e/
+config/relay.json

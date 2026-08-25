@@ -1,0 +1,36 @@
+{
+  "name": "webhook-relay",
+  "version": "1.0.0",
+  "description": "Relay de webhooks: recebe, valida assinatura HMAC, transforma e reencaminha com fila persistente, retry com backoff e fila morta.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "webhook-relay": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts --config config/relay.json",
+    "start": "node dist/index.js --config config/relay.json",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "webhook",
+    "relay",
+    "hmac",
+    "queue",
+    "retry",
+    "dead-letter"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.3.0",
+    "tsx": "^4.23.12",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  }
+}
