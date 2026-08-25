@@ -1,0 +1,68 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8787,
+    "webhookPath": "/webhook",
+    "maxBodyBytes": 1048576
+  },
+  "signature": {
+    "enabled": true,
+    "secret": "troque-este-segredo",
+    "signatureHeader": "x-relay-signature",
+    "timestampHeader": "x-relay-timestamp",
+    "toleranceSeconds": 300
+  },
+  "eventIdPath": "id",
+  "eventTypePath": "type",
+  "dataDir": "./data",
+  "retry": {
+    "maxAttempts": 5,
+    "baseMs": 1000,
+    "factor": 2,
+    "maxMs": 60000,
+    "jitter": 0.2
+  },
+  "workerIntervalMs": 250,
+  "destinations": {
+    "crm": {
+      "url": "http://127.0.0.1:9101/inbound",
+      "method": "POST",
+      "headers": { "authorization": "Bearer token-do-crm" },
+      "timeoutMs": 5000,
+      "transform": {
+        "fields": {
+          "id": "external_id",
+          "data.user.email": "contact.email",
+          "data.user.name": "contact.full_name",
+          "data.plan": "contact.attributes.plan"
+        },
+        "constants": { "source": "webhook-relay" }
+      }
+    },
+    "auditoria": {
+      "url": "http://127.0.0.1:9102/log",
+      "timeoutMs": 3000,
+      "transform": {
+        "passthrough": true,
+        "drop": ["data.user.email"],
+        "constants": { "redacted": true }
+      }
+    },
+    "faturamento": {
+      "url": "http://127.0.0.1:9103/billing",
+      "timeoutMs": 8000,
+      "transform": {
+        "fields": {
+          "id": "invoice.event_id",
+          "data.amount_cents": "invoice.amount",
+          "data.currency": "invoice.currency"
+        }
+      }
+    }
+  },
+  "routes": [
+    { "match": "user.created", "destinations": ["crm", "auditoria"] },
+    { "match": "invoice.*", "destinations": ["faturamento"] },
+    { "match": "*", "destinations": ["auditoria"] }
+  ]
+}
